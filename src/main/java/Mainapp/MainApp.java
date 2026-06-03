@@ -7,6 +7,7 @@ package Mainapp;
 import services.SerialService;
 import gui.Admin;
 import java.awt.Frame;
+
 /**
  *
  * @author aurel
@@ -27,12 +28,13 @@ public class MainApp extends javax.swing.JFrame {
             // Jalankan fungsi database di sini
         });
         
-        // 3. Contoh update UI di MainFrame
+        // 3.  update UI di MainFrame
         SerialService.getInstance().addHandler(tagId -> {
             javax.swing.SwingUtilities.invokeLater(() -> {
                 //lblStatus.setText("User Terakhir: " + tagId);
             });
         });
+        
         initComponents();
     }
 

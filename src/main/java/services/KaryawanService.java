@@ -98,7 +98,7 @@ public class KaryawanService {
                 JLabel lblIDK = new JLabel("ID Karyawan: " + k.getIdKaryawan());
                 lblIDK.setForeground(Color.WHITE);
 
-                // Membuat Label Departemen & Set warna teks jadi Putih
+                // Membuat Label Jabatan & Set warna teks jadi Putih
                 JLabel lblJabatan = new JLabel("Jabatan: " + k.getJabatan());
                 lblJabatan.setForeground(Color.WHITE);
 
