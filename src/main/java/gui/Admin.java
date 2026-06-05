@@ -5,6 +5,8 @@
 package gui;
 
 import absensi.Karyawan;
+import absensi.config.EncryptionUtils;
+import absensi.config.SecurityUtils;
 import services.KaryawanService;
 
 /**
@@ -22,7 +24,7 @@ public class Admin extends javax.swing.JFrame {
         initComponents();
 
         btnSave.setEnabled(true);
-
+        
         showData("");
     }
 
@@ -253,8 +255,8 @@ public class Admin extends javax.swing.JFrame {
 
     private void btnSaveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveActionPerformed
         Karyawan K = new Karyawan();
-        K.setUidRfid(txtUID.getText());
-        K.setIdKaryawan(txtID.getText());
+        K.setUidRfid(SecurityUtils.getHash(txtUID.getText(), SecurityUtils.SHA_256));
+        K.setIdKaryawan(EncryptionUtils.encrypt(txtID.getText())); 
         K.setNamaLengkap(txtNama.getText());
         K.setJabatan(txtKRJabatan.getSelectedItem().toString());
         KaryawanService service = new KaryawanService();

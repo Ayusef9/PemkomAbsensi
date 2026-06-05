@@ -5,6 +5,7 @@
 package services;
 
 import absensi.Karyawan;
+import absensi.config.EncryptionUtils;
 import absensi.dao.GenericDAO;
 import gui.Admin;
 import com.mongodb.client.model.Filters;
@@ -49,7 +50,7 @@ public class KaryawanService {
      
     public void tampilkanDaftarKaryawan() {
         List<Karyawan> daftar = DAO.findAll();
-        System.out.println("--- Daftar Karyawan Bank ---");
+        System.out.println("--- Daftar Karyawan Sppg ---");
         for (Karyawan k : daftar) {
             System.out.println(k.toString()); // Menggunakan format toString di sumber [7]
         }
@@ -95,7 +96,7 @@ public class KaryawanService {
                 lblNama.setForeground(Color.WHITE);
 
                 // Membuat Label ID Karyawan & Set warna teks jadi Putih
-                JLabel lblIDK = new JLabel("ID Karyawan: " + k.getIdKaryawan());
+                JLabel lblIDK = new JLabel("ID Karyawan: " + EncryptionUtils.decrypt(k.getIdKaryawan())); 
                 lblIDK.setForeground(Color.WHITE);
 
                 // Membuat Label Jabatan & Set warna teks jadi Putih

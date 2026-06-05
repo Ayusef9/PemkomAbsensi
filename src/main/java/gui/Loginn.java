@@ -4,6 +4,8 @@
  */
 package gui;
 import services.AuthService;
+import absensi.config.EncryptionUtils;
+import absensi.config.SecurityUtils;
 import java.awt.Frame;
 import javax.swing.JOptionPane;
 
@@ -23,6 +25,7 @@ public class Loginn extends javax.swing.JFrame {
         initComponents();       
 
         txtUsername.requestFocus();
+         System.out.println(System.getProperty("KEY"));
     }
        
 
