@@ -180,6 +180,11 @@ public class KaryawanService {
         List<Karyawan> results = DAO.findMany(Filters.or(filters));
         return results;
     }
+     
+     public Karyawan findByUid(String hashedUid) {
+        Bson filter = com.mongodb.client.model.Filters.eq("uidRfid", hashedUid);
+        return DAO.findOne(filter);
+    }
         
     public void updateKaryawan(Karyawan K) {
         Bson filter = Filters.eq("idKaryawan", K.getIdKaryawan());
