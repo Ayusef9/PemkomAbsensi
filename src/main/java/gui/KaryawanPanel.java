@@ -8,24 +8,31 @@ import absensi.Karyawan;
 import absensi.config.EncryptionUtils;
 import absensi.config.SecurityUtils;
 import services.KaryawanService;
+import java.util.Locale;
+import javax.swing.DefaultComboBoxModel;
+import javax.swing.SwingUtilities;
+import services.I18nService;
 
 /**
  *
  * @author aurel
  */
-public class Admin extends javax.swing.JFrame {
+public class KaryawanPanel extends javax.swing.JFrame 
+        implements I18nService.I18nChangeListener {
 
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Admin.class.getName());
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(KaryawanPanel.class.getName());
 
     /**
      * Creates new form Admin2
      */
-    public Admin() {
+    public KaryawanPanel() {
         initComponents();
 
         btnSave.setEnabled(true);
         
         showData("");
+        I18nService.registerListener(this);
+        onLanguageChanged();
     }
 
     /**
@@ -258,7 +265,7 @@ public class Admin extends javax.swing.JFrame {
         K.setUidRfid(SecurityUtils.getHash(txtUID.getText(), SecurityUtils.SHA_256));
         K.setIdKaryawan(EncryptionUtils.encrypt(txtID.getText())); 
         K.setNamaLengkap(txtNama.getText());
-        K.setJabatan(txtKRJabatan.getSelectedItem().toString());
+        K.setJabatan(jabatanKeys[txtKRJabatan.getSelectedIndex()]);
         KaryawanService service = new KaryawanService();
         service.tambahKaryawan(K);
         showData("");
@@ -273,7 +280,7 @@ public class Admin extends javax.swing.JFrame {
         K.setUidRfid(txtUID.getText());
         K.setIdKaryawan(txtID.getText());
         K.setNamaLengkap(txtNama.getText());
-        K.setJabatan(txtKRJabatan.getSelectedItem().toString());
+        K.setJabatan(jabatanKeys[txtKRJabatan.getSelectedIndex()]);
         KaryawanService service = new KaryawanService();
         service.updateKaryawan(K);
         refresAll();
@@ -282,7 +289,21 @@ public class Admin extends javax.swing.JFrame {
     private void txtCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtCariActionPerformed
         showData(txtCari.getText());
     }//GEN-LAST:event_txtCariActionPerformed
-
+    private final String[] jabatanKeys = {
+    "ui.jabatan.head",
+    "ui.jabatan.nutrition",
+    "ui.jabatan.admin",
+    "ui.jabatan.finance",
+    "ui.jabatan.coordinator",
+    "ui.jabatan.chef",
+    "ui.jabatan.cook",
+    "ui.jabatan.assistant",
+    "ui.jabatan.distribution",
+    "ui.jabatan.packing",
+    "ui.jabatan.driver",
+    "ui.jabatan.cleaning",
+    "ui.jabatan.security"
+};
     /**
      * @param args the command line arguments
      */
@@ -324,4 +345,30 @@ public class Admin extends javax.swing.JFrame {
         txtID.setEnabled(true);
         txtUID.requestFocus();
     }
+
+    @Override
+    public void onLanguageChanged() {
+
+    SwingUtilities.invokeLater(() -> {
+
+        jLabel1.setText(I18nService.get("ui.emp.id"));
+        jLabel2.setText(I18nService.get("ui.emp.uid"));
+        jLabel3.setText(I18nService.get("ui.emp.name"));
+        jLabel4.setText(I18nService.get("ui.emp.jabatan"));
+
+        btnSave.setText(I18nService.get("ui.btn.save"));
+        btnUpdate.setText(I18nService.get("ui.btn.update"));
+        btnRefresh.setText(I18nService.get("ui.btn.refresh"));
+
+        String[] jabatan = new String[jabatanKeys.length];
+
+    for (int i = 0; i < jabatanKeys.length; i++) {
+    jabatan[i] = I18nService.get(jabatanKeys[i]);
+}
+
+    txtKRJabatan.setModel(new DefaultComboBoxModel<>(jabatan));
+
+});
+
+}
 }

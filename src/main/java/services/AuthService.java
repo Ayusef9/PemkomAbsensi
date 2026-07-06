@@ -6,10 +6,12 @@ package services;
 
 import absensi.User;
 import absensi.dao.GenericDAO;
-import gui.Admin; // Halaman tujuan
+import gui.KaryawanPanel; 
 import gui.Loginn;
+import services.I18nService;
 import absensi.config.SecurityUtils;
 import com.mongodb.client.model.Filters;
+import gui.Adminpage;
 import java.awt.Frame;
 import javax.swing.JOptionPane;
 import java.time.LocalDateTime;
@@ -45,18 +47,22 @@ public class AuthService {
             userDAO.update(Filters.eq("username", username), user);
 
             // Berhasil: Masuk ke Halaman Admin
-            JOptionPane.showMessageDialog(null, "Selamat Datang, " + user.getFullname());
-            Admin admPage = new Admin();
-            admPage.setLocationRelativeTo(null); 
+            JOptionPane.showMessageDialog(null,
+            I18nService.get("ui.login.success") + ", " + user.getFullname());
+            Adminpage admPage = Adminpage.getInstance();
+            admPage.setLocationRelativeTo(null);
+            admPage.setExtendedState(Frame.MAXIMIZED_BOTH);
             admPage.setVisible(true);
-            admPage.setExtendedState(Frame.MAXIMIZED_BOTH); 
-            login.setVisible(false); 
+
+            login.dispose();   // atau login.setVisible(false);
         } else {
             // Gagal: Notifikasi Error
-            JOptionPane.showMessageDialog(null,
-                    "Username atau Password Salah!",
-                    "Login Gagal",
-                    JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(
+        null,
+        I18nService.get("ui.login.wrongpwd"),
+        I18nService.get("ui.login.faillogin"),
+        JOptionPane.ERROR_MESSAGE
+);
         }
     }
 
@@ -78,11 +84,12 @@ public class AuthService {
 
         // 3. Operasi Create: Menyimpan dokumen user ke koleksi MongoDB melalui GenericDAO [3], [4]
         try {
-            userDAO.save(newUser); // Memanggil insertOne melalui GenericDAO [5]
-        } catch (Exception e) {
-            // Standar Debugging: Mengidentifikasi error log secara mandiri [6]
-            JOptionPane.showMessageDialog(null, "Gagal mendaftarkan user: " + e.getMessage());
-        }
-    }
+            userDAO.save(newUser);} catch (Exception e) {
+            JOptionPane.showMessageDialog(
+            null,I18nService.get("ui.user.registerfailed") + " : " + e.getMessage()
+    );
 }
+}   
+
+}   
 

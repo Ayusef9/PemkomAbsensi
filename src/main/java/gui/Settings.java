@@ -5,13 +5,24 @@
 package gui;
 
 import java.util.prefs.Preferences;
+import gui.Adminpage;
+import services.I18nService;
+import java.awt.Color;
+import java.awt.Font;
+import java.util.Locale;
+import java.util.prefs.Preferences;
+import javax.swing.BorderFactory;
+import javax.swing.SwingUtilities;
+import javax.swing.border.LineBorder;
+import javax.swing.border.TitledBorder;
 
 /**
  *
  * @author Lenovo
  */
-public class Settings extends javax.swing.JFrame {
+public class Settings extends javax.swing.JFrame implements I18nService.I18nChangeListener {
     public static String statusAbsen;
+    public static String statusLang;
     public static Preferences prefs = Preferences.userNodeForPackage(Settings.class);
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Settings.class.getName());
@@ -20,11 +31,18 @@ public class Settings extends javax.swing.JFrame {
      * Creates new form Settings
      */
     public Settings() {
+        I18nService.setLocale(Locale.of(Settings.prefs.get("LANGUAGE", Settings.statusLang))); 
         initComponents();
         
-        statusAbsen = prefs.get("LAST_STATUS", "Masuk");
+        statusAbsen = prefs.get("LAST_STATUS", I18nService.get("ui.status.in")); 
         slidingStatusToggle1.setStatusByString(statusAbsen); 
-    }
+
+        statusLang = prefs.get("LANGUAGE", "id"); 
+        slidingLanguageToggle1.setSelectedLanguageIndexByString(statusLang);     
+        
+        I18nService.registerListener(Settings.this); 
+}
+    
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -42,6 +60,7 @@ public class Settings extends javax.swing.JFrame {
         jPanel7 = new javax.swing.JPanel();
         slidingStatusToggle1 = new palette.SlidingStatusToggle();
         jPanel4 = new javax.swing.JPanel();
+        slidingLanguageToggle1 = new palette.SlidingLanguageToggle();
         jPanel5 = new javax.swing.JPanel();
         jPanel6 = new javax.swing.JPanel();
         jPanel8 = new javax.swing.JPanel();
@@ -98,15 +117,30 @@ public class Settings extends javax.swing.JFrame {
 
         jPanel2.add(jPanel3);
 
+        jPanel4.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+
+        slidingLanguageToggle1.setText("slidingLanguageToggle1");
+        slidingLanguageToggle1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                slidingLanguageToggle1ActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout jPanel4Layout = new javax.swing.GroupLayout(jPanel4);
         jPanel4.setLayout(jPanel4Layout);
         jPanel4Layout.setHorizontalGroup(
             jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 522, Short.MAX_VALUE)
+            .addGroup(jPanel4Layout.createSequentialGroup()
+                .addGap(147, 147, 147)
+                .addComponent(slidingLanguageToggle1, javax.swing.GroupLayout.PREFERRED_SIZE, 206, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(167, Short.MAX_VALUE))
         );
         jPanel4Layout.setVerticalGroup(
             jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 244, Short.MAX_VALUE)
+            .addGroup(jPanel4Layout.createSequentialGroup()
+                .addGap(71, 71, 71)
+                .addComponent(slidingLanguageToggle1, javax.swing.GroupLayout.PREFERRED_SIZE, 52, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(119, Short.MAX_VALUE))
         );
 
         jPanel2.add(jPanel4);
@@ -179,9 +213,19 @@ public class Settings extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void slidingStatusToggle1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_slidingStatusToggle1ActionPerformed
-        statusAbsen = slidingStatusToggle1.getStatusString();
-        prefs.put("LAST_STATUS", statusAbsen);
+        if (slidingStatusToggle1.isSelected()) {
+            statusAbsen = "Pulang";
+    } else {
+            statusAbsen = "Masuk";
+    }
+    prefs.put("LAST_STATUS", statusAbsen);
     }//GEN-LAST:event_slidingStatusToggle1ActionPerformed
+
+    private void slidingLanguageToggle1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_slidingLanguageToggle1ActionPerformed
+        statusLang = slidingLanguageToggle1.getSelectedLanguageString();
+        prefs.put("LANGUAGE", statusLang);
+        I18nService.setLocale(Locale.of(statusLang)); 
+    }//GEN-LAST:event_slidingLanguageToggle1ActionPerformed
 
     /**
      * @param args the command line arguments
@@ -218,6 +262,34 @@ public class Settings extends javax.swing.JFrame {
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JTabbedPane jTabbedPane1;
+    private palette.SlidingLanguageToggle slidingLanguageToggle1;
     private palette.SlidingStatusToggle slidingStatusToggle1;
     // End of variables declaration//GEN-END:variables
+
+     
+    @Override
+    public void onLanguageChanged() {
+    SwingUtilities.invokeLater(() -> {
+
+        jTabbedPane1.setTitleAt(0, I18nService.get("ui.settings.tab0"));
+        jTabbedPane1.setTitleAt(1, I18nService.get("ui.settings.tab1"));
+
+        jPanel3.setBorder(BorderFactory.createTitledBorder(
+                new LineBorder(new Color(0,0,0),1,true),
+                I18nService.get("ui.setting.status"),
+                TitledBorder.CENTER,
+                TitledBorder.DEFAULT_POSITION,
+                new Font("Segoe UI", Font.BOLD, 14)));
+
+        jPanel4.setBorder(BorderFactory.createTitledBorder(
+                new LineBorder(new Color(0,0,0),1,true),
+                I18nService.get("ui.setting.lang"),
+                TitledBorder.CENTER,
+                TitledBorder.DEFAULT_POSITION,
+                new Font("Segoe UI", Font.BOLD, 14)));
+
+        revalidate();
+        repaint();
+    });
+}
 }

@@ -3,7 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package palette;
-
+import services.I18nService;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Font;
@@ -20,8 +20,8 @@ import javax.swing.JToggleButton;
 public class SlidingStatusToggle extends JToggleButton  {
      // Tema warna dark-mode disesuaikan dengan Bootstrap modern
     private final Color COLOR_BG = new Color(39, 45, 54);            // Background wadah abu-abu gelap
-    private final Color COLOR_SLIDER_MASUK = new Color(97,103,122);    // Slider Hijau (Masuk - Kiri)
-    private final Color COLOR_SLIDER_PULANG = new Color(97,103,122);   // Slider Merah (Pulang - Kanan)
+    private final Color COLOR_SLIDER_MASUK = new Color(97,103,122);    
+    private final Color COLOR_SLIDER_PULANG = new Color(97,103,122);   
 
     private final int cornerRadius = 24; // Membuat bentuk kapsul/pil yang halus
 
@@ -41,12 +41,12 @@ public class SlidingStatusToggle extends JToggleButton  {
         addActionListener(e -> repaint());
 }
     public void setStatusByString(String status) {
-        if ("Pulang".equalsIgnoreCase(status)) {
+        if (I18nService.get("ui.status.out").equalsIgnoreCase(status)) {
             this.setSelected(true);  // Geser ke Kanan (Pulang)
         } else {
             this.setSelected(false); // Geser ke Kiri (Masuk)
         }
-        repaint(); // Gambar ulang posisi slider
+        repaint(); 
     }
 
     /**
@@ -54,7 +54,7 @@ public class SlidingStatusToggle extends JToggleButton  {
      * @return 
      */
     public String getStatusString() {
-        return isSelected() ? "Pulang" : "Masuk";
+       return isSelected() ? I18nService.get("ui.status.out") : I18nService.get("ui.status.in");  
     }
 
     @Override
@@ -91,7 +91,7 @@ public class SlidingStatusToggle extends JToggleButton  {
         int textY = (h / 2) + (fm.getAscent() / 2) - 2; // Sumbu Y presisi di tengah vertikal
 
         // Teks Sisi Kiri -> MASUK
-        String textLeft = "Masuk";
+        String textLeft = I18nService.get("ui.status.in");
         int textLeftX = (w / 4) - (fm.stringWidth(textLeft) / 2); // Presisi tengah di area kiri
 
         // Jika aktif di kiri, teks berwarna putih terang. Jika tidak, abu-abu redup.
@@ -99,7 +99,7 @@ public class SlidingStatusToggle extends JToggleButton  {
         g2.drawString(textLeft, textLeftX, textY);
 
         // Teks Sisi Kanan -> PULANG
-        String textRight = "Pulang";
+        String textRight = I18nService.get("ui.status.out");
         int textRightX = ((w / 4) * 3) - (fm.stringWidth(textRight) / 2); // Presisi tengah di area kanan
 
         // Jika aktif di kanan, teks berwarna putih terang. Jika tidak, abu-abu redup.

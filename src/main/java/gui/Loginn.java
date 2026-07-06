@@ -7,13 +7,17 @@ import services.AuthService;
 import absensi.config.EncryptionUtils;
 import absensi.config.SecurityUtils;
 import java.awt.Frame;
+import java.util.Locale;
 import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
+import services.I18nService;
 
 /**
  *
  * @author Lenovo
  */
-public class Loginn extends javax.swing.JFrame {
+public class Loginn extends javax.swing.JFrame
+    implements I18nService.I18nChangeListener{
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Loginn.class.getName());
 
@@ -21,11 +25,18 @@ public class Loginn extends javax.swing.JFrame {
      * Creates new form Loginn
      */
     public Loginn() {
-        this.setExtendedState(Frame.MAXIMIZED_BOTH); 
+        this.setExtendedState(Frame.MAXIMIZED_BOTH);
+        String lang = Settings.prefs.get("LANGUAGE", "id");
+        I18nService.setLocale(Locale.of(lang));
         initComponents();       
 
         txtUsername.requestFocus();
-         System.out.println(System.getProperty("KEY"));
+        
+        I18nService.registerListener(this);
+
+        onLanguageChanged();
+        
+       //  System.out.println(System.getProperty("KEY"));
     }
        
 
@@ -223,14 +234,32 @@ public class Loginn extends javax.swing.JFrame {
         String username = txtUsername.getText();
         String password = new String(txtPassword.getPassword());
         if (username.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Mohon isi Username Anda");
-            txtUsername.requestFocus();
-        } else if (password.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Mohon isi Password Anda");
-            txtPassword.requestFocus();
-        } else {
-            AuthService userService = new AuthService();
-            userService.login(username, password, this);
-        }
+    JOptionPane.showMessageDialog(this,
+            I18nService.get("ui.login.fillusername"));
+    txtUsername.requestFocus();
+
+} else if (password.isEmpty()) {
+    JOptionPane.showMessageDialog(this,
+            I18nService.get("ui.login.fillpwd"));
+    txtPassword.requestFocus();
+
+} else {
+    AuthService userService = new AuthService();
+    userService.login(username, password, this);
+}
     }
+
+    @Override
+    public void onLanguageChanged() {
+    SwingUtilities.invokeLater(() -> {
+
+        jLabel1.setText(I18nService.get("ui.login.welcome"));
+        jLabel2.setText(I18nService.get("ui.login.username"));
+        jLabel3.setText(I18nService.get("ui.login.password"));
+        btnGo.setText(I18nService.get("ui.login.go"));
+
+        revalidate();
+        repaint();
+    });
+}
 }

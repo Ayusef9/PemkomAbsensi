@@ -7,7 +7,8 @@ package services;
 import absensi.Karyawan;
 import absensi.config.EncryptionUtils;
 import absensi.dao.GenericDAO;
-import gui.Admin;
+import gui.KaryawanPanel;
+import services.I18nService;
 import com.mongodb.client.model.Filters;
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -92,48 +93,47 @@ public class KaryawanService {
                 ));
 
                 // Membuat Label Nama & Set warna teks jadi Putih
-                JLabel lblNama = new JLabel("Nama: " + k.getNamaLengkap());
+                JLabel lblNama = new JLabel(I18nService.get("ui.label.name") + " " + k.getNamaLengkap());
                 lblNama.setForeground(Color.WHITE);
 
                 // Membuat Label ID Karyawan & Set warna teks jadi Putih
-                JLabel lblIDK = new JLabel("ID Karyawan: " + EncryptionUtils.decrypt(k.getIdKaryawan())); 
+                JLabel lblIDK = new JLabel(I18nService.get("ui.label.id") + " " +EncryptionUtils.decrypt(k.getIdKaryawan())); 
                 lblIDK.setForeground(Color.WHITE);
 
                 // Membuat Label Jabatan & Set warna teks jadi Putih
-                JLabel lblJabatan = new JLabel("Jabatan: " + k.getJabatan());
+                JLabel lblJabatan = new JLabel(I18nService.get("ui.label.jabatan") + " " +I18nService.get(k.getJabatan()));
                 lblJabatan.setForeground(Color.WHITE);
 
                 // Membuat panel kontrol 1 baris 2 kolom, berisi tombol edit dan hapus
                 JPanel controlPanel = new JPanel(new GridLayout(1, 2, 20, 15));
                 controlPanel.setBackground(new Color(237, 125, 49));
 
-                JButton tombolEdit = new JButton("Edit");
+                JButton tombolEdit = new JButton(I18nService.get("ui.btn.update"));
                 tombolEdit.setBackground(Color.ORANGE);
                 tombolEdit.setCursor(new Cursor(Cursor.HAND_CURSOR));
                 tombolEdit.addActionListener((ActionEvent e) -> {
-                    Admin.txtUID.setText(k.getUidRfid());
-                    Admin.txtID.setText(k.getIdKaryawan());
-                    Admin.txtID.setEnabled(false); 
-                    Admin.txtNama.setText(k.getNamaLengkap());
-                    Admin.txtKRJabatan.setSelectedItem(k.getJabatan());
-                    Admin.btnUpdate.setEnabled(true);
-                    Admin.btnSave.setEnabled(false); 
+                    KaryawanPanel.txtUID.setText(k.getUidRfid());
+                    KaryawanPanel.txtID.setText(k.getIdKaryawan());
+                    KaryawanPanel.txtID.setEnabled(false); 
+                    KaryawanPanel.txtNama.setText(k.getNamaLengkap());
+                    KaryawanPanel.txtKRJabatan.setSelectedItem(k.getJabatan());
+                    KaryawanPanel.btnUpdate.setEnabled(true);
+                    KaryawanPanel.btnSave.setEnabled(false); 
                 });
-                JButton tombolDelete = new JButton("Delete");
+                JButton tombolDelete = new JButton(I18nService.get("ui.btn.delete"));
                 tombolDelete.setBackground(Color.RED);
                 tombolDelete.setForeground(Color.WHITE);
                 tombolDelete.setCursor(new Cursor(Cursor.HAND_CURSOR));
                 tombolDelete.addActionListener((ActionEvent e) -> {
-                    Object[] options = {"Ya, Hapus", "Batal"};
-                    int choice = JOptionPane.showOptionDialog(
-                            null, // Parent component
-                            "Apakah Anda ingin menyimpan data "+k.getNamaLengkap()+"?", // Message
-                            "Konfirmasi Pengelolaan", // Title
-                            JOptionPane.YES_NO_OPTION, // Option type
-                            JOptionPane.QUESTION_MESSAGE, // Message type
-                            null, // Custom icon (null uses default)
-                            options, // The array of custom button text
-                            options[0] // Default button focused
+                    Object[] options = {I18nService.get("ui.btn.yesdelete"), I18nService.get("ui.btn.cancel")};
+                    int choice= JOptionPane.showOptionDialog(null,I18nService.get("ui.confirm.delete").replace("{0}", k.getNamaLengkap()),
+                    I18nService.get("ui.confirm.title"),
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.QUESTION_MESSAGE,
+                    null,
+                    options,
+                    options[0]
+
                     );
 
                     switch (choice) {
@@ -191,8 +191,8 @@ public class KaryawanService {
         Karyawan k = DAO.findOne(filter);
         if (k != null) {
             DAO.update(filter, K);
-            Admin.showData("");
-            JOptionPane.showMessageDialog(null, "Data berhasil diperbarui!");
+            KaryawanPanel.showData("");
+            JOptionPane.showMessageDialog(null,I18nService.get("ui.message.updated"));
         }
     }
 
@@ -200,8 +200,8 @@ public class KaryawanService {
     public void hapusKaryawan(String idK) {
         Bson filter = Filters.eq("idKaryawan", idK);
         DAO.delete(filter); // Menggunakan deleteOne [6]
-        Admin.showData("");
-        JOptionPane.showMessageDialog(null, "Data karyawan berhasil dihapus.");
+        KaryawanPanel.showData("");
+        JOptionPane.showMessageDialog(null,I18nService.get("ui.message.deleted"));
     }
     }
     

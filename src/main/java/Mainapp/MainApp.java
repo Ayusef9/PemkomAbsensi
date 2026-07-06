@@ -5,7 +5,7 @@
 package Mainapp;
 
 import services.SerialService;
-import gui.Admin;
+import gui.KaryawanPanel;
 import java.awt.Frame;
 
 /**
@@ -110,7 +110,7 @@ public class MainApp extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        Admin admin = new Admin();
+        KaryawanPanel admin = new KaryawanPanel();
         admin.setVisible(true);
         admin.setExtendedState(Frame.MAXIMIZED_BOTH);
     }//GEN-LAST:event_jButton1ActionPerformed

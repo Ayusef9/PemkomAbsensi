@@ -10,8 +10,10 @@ import services.DigitalClockService;
 import services.KaryawanService;
 import services.LogAbsensiService;
 import services.SerialService;
+import services.I18nService;
 import absensi.config.EncryptionUtils;
 import absensi.config.SecurityUtils;
+import java.util.Locale;
 import javax.swing.JLabel;
 import javax.swing.SwingUtilities;
 /**
@@ -28,15 +30,15 @@ public class AttendancePage extends javax.swing.JFrame {
      * Creates new form AttendacePage
      */
     public AttendancePage() {
-        initComponents();
-        
-        initClock(jLabel1);
-        jLabel7.setText(Settings.prefs.get("LAST_STATUS", Settings.statusAbsen));
+    I18nService.setLocale(
+    Locale.of(Settings.prefs.get("LANGUAGE", Settings.statusLang)) );
+    initComponents();
+    initClock(jLabel1);
+    jLabel7.setText(Settings.prefs.get("LAST_STATUS", Settings.statusAbsen));
+    updateLabelWithDelay(jLabel7, "");
 
-        //inisialisasi thread delayThread
-        updateLabelWithDelay(jLabel7, "");
-        setupAttendanceWorkflow();
-    }
+    registerHandler();
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -60,7 +62,6 @@ public class AttendancePage extends javax.swing.JFrame {
         jLabel3 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
-        rFIDIconPanel1 = new palette.RFIDIconPanel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -115,6 +116,11 @@ public class AttendancePage extends javax.swing.JFrame {
         jLabel2.setText("Silahkan Tap Kartu");
 
         jTextField1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 2));
+        jTextField1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jTextField1ActionPerformed(evt);
+            }
+        });
 
         jPanel5.setBackground(new java.awt.Color(97, 103, 122));
 
@@ -165,17 +171,6 @@ public class AttendancePage extends javax.swing.JFrame {
                 .addContainerGap())
         );
 
-        javax.swing.GroupLayout rFIDIconPanel1Layout = new javax.swing.GroupLayout(rFIDIconPanel1);
-        rFIDIconPanel1.setLayout(rFIDIconPanel1Layout);
-        rFIDIconPanel1Layout.setHorizontalGroup(
-            rFIDIconPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 60, Short.MAX_VALUE)
-        );
-        rFIDIconPanel1Layout.setVerticalGroup(
-            rFIDIconPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 40, Short.MAX_VALUE)
-        );
-
         javax.swing.GroupLayout jPanel4Layout = new javax.swing.GroupLayout(jPanel4);
         jPanel4.setLayout(jPanel4Layout);
         jPanel4Layout.setHorizontalGroup(
@@ -193,10 +188,7 @@ public class AttendancePage extends javax.swing.JFrame {
                                 .addGap(0, 0, Short.MAX_VALUE)
                                 .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                                     .addComponent(jPanel5, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addGroup(jPanel4Layout.createSequentialGroup()
-                                        .addComponent(rFIDIconPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                        .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 153, javax.swing.GroupLayout.PREFERRED_SIZE)))))
+                                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 153, javax.swing.GroupLayout.PREFERRED_SIZE))))
                         .addGap(19, 19, 19))))
         );
         jPanel4Layout.setVerticalGroup(
@@ -204,10 +196,8 @@ public class AttendancePage extends javax.swing.JFrame {
             .addGroup(jPanel4Layout.createSequentialGroup()
                 .addGap(16, 16, 16)
                 .addComponent(jLabel2)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(rFIDIconPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(14, 14, 14)
+                .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(jPanel5, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -250,6 +240,11 @@ public class AttendancePage extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
+        String mockUid = jTextField1.getText();
+        SerialService.getInstance().simulateBroadcast(mockUid);
+    }//GEN-LAST:event_jTextField1ActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -289,86 +284,77 @@ public class AttendancePage extends javax.swing.JFrame {
     private javax.swing.JPanel jPanel4;
     private javax.swing.JPanel jPanel5;
     private javax.swing.JTextField jTextField1;
-    private palette.RFIDIconPanel rFIDIconPanel1;
     // End of variables declaration//GEN-END:variables
 
-    private void initClock(JLabel jLabel1) {
-        DigitalClockService service = new DigitalClockService(jLabel1, "EEEE, d MMMM yyyy, HH:mm:ss");
+    private void initClock(JLabel lblJam) {
 
-        // 1. Ambil objek thread dari service
-        clockThread = service.getThread();
+    DigitalClockService service =
+        new DigitalClockService(
+            lblJam,
+            I18nService.get("ui.date.format")
+        );
 
-        // 2. Beri nama secara mandiri untuk debugging/tracking
-        clockThread.setName("Thread-Jam-Kiosk");
+    clockThread = service.getThread();
 
-        // 3. Atur daemon secara mandiri sebelum start [Conversation History]
-        clockThread.setDaemon(true);
-
-        // 4. Jalankan thread (Fase New -> Runnable) [3]
-        clockThread.start();
-
-        System.out.println("Memulai: " + clockThread.getName() + " (Daemon: " + clockThread.isDaemon() + ")");
-    
-    }
-
-    private void updateLabelWithDelay(JLabel comp, String info) {
-     if (delayThread != null && delayThread.isAlive()) {
-        delayThread.interrupt();
+    clockThread.setName("Thread-Jam-Kiosk");
+    clockThread.setDaemon(true);
+    clockThread.start();
 }
 
+    private void updateLabelWithDelay(JLabel comp, String info) {
+
+    if (delayThread != null && delayThread.isAlive()) {
+        delayThread.interrupt();
+    }
+
     delayThread = new Thread(() -> {
+
         comp.setText(info);
 
         try {
+
             for (int i = 3; i >= 1; i--) {
                 Thread.sleep(1000);
             }
 
             SwingUtilities.invokeLater(() ->
                 comp.setText(
-                    Settings.prefs.get("LAST_STATUS",
-                    Settings.statusAbsen)
+                    Settings.prefs.get(
+                        "LAST_STATUS",
+                        Settings.statusAbsen
+                    )
                 )
             );
 
         } catch (InterruptedException e) {
+
         }
+
     });
 
     delayThread.setName("delayThread");
     delayThread.setDaemon(true);
     delayThread.start();
 }
-    private void setupAttendanceWorkflow() {
-       KaryawanService krService = new KaryawanService();
+    private void registerHandler() {
+        KaryawanService krService = new KaryawanService();
         LogAbsensiService logService = new LogAbsensiService();
 
-        // Mendaftarkan handler asinkron ke SerialService [11]
         SerialService.getInstance().addHandler(dataRfid -> {
-            // 1. HASH: Mengamankan UID menggunakan SHA-256 [12, 13]
             String hashedUid = SecurityUtils.getHash(dataRfid, SecurityUtils.SHA_256);
-
-            // 2. MATCH: Mencari data karyawan di database
             Karyawan k = krService.findByUid(hashedUid);
-            boolean isSuccess = (k != null);
-
-            // 3. SAVE: Mencatat log absensi [6]
-            logService.simpanLog(hashedUid, Settings.prefs.get("LAST_STATUS", Settings.statusAbsen));
-
-            // 4. NOTIFY: Update GUI secara aman (mencegah UI Freezing) [10]
+           
             SwingUtilities.invokeLater(() -> {
-                if (isSuccess) {
-                    // Update Card UI dengan data dari objek Karyawan [14, 15]
-                    if (k != null) {
-                        jLabel3.setText("Nama Lengkap: " + k.getNamaLengkap() + "");
-                        jLabel4.setText("ID Karyawan: " + EncryptionUtils.decrypt(k.getIdKaryawan()));
-                        jLabel5.setText("Departemen: " + k.getJabatan());
-                        updateLabelWithDelay(jLabel7, "Absensi diterima. Terimakasih");
-                    }
+                if (k != null) {
+                    logService.simpanLog(hashedUid, Settings.prefs.get("LAST_STATUS", Settings.statusAbsen));
+                        jLabel3.setText(I18nService.get("ui.label.name")+": " + k.getNamaLengkap() + "");
+                        jLabel4.setText(I18nService.get("ui.label.id")+": " + EncryptionUtils.decrypt(k.getIdKaryawan()));
+                        jLabel5.setText(I18nService.get("ui.label.jabatan")+": " + k.getJabatan());
+                        updateLabelWithDelay(jLabel7, I18nService.get("ui.status.success"));
                 } else {
-                    updateLabelWithDelay(jLabel7, "Kartu Tidak Terdaftar!");
+                    updateLabelWithDelay(jLabel7, I18nService.get("ui.status.failed"));
                 }
             });
         });
-}
+    }
 }
